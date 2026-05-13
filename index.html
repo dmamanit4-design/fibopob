@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyección Poblacional Bolivia - UMSA</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 2.5cm;
+        background-color: #ffffff;
+        color: #000000;
+        line-height: 1.6;
+    }
+    h1, h2 {
+        color: #002147; /* Azul UMSA */
+    }
+    h1 {
+        text-align: center;
+        margin-bottom: 1em;
+    }
+    h2 {
+        margin-top: 2em;
+    }
+    .form-section {
+        background-color: #F5F5F5;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+    input[type="number"] {
+        padding: 5px;
+        width: 100%;
+        max-width: 200px;
+        margin-top: 5px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+    }
+    button {
+        background-color: #FFC72C; /* Amarillo UMSA */
+        color: #002147;
+        font-weight: bold;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        margin-top: 15px;
+        cursor: pointer;
+        display: block;
+    }
+    button:hover {
+        background-color: #e6b71e;
+    }
+    #resultado {
+        margin-top: 20px;
+        font-weight: bold;
+        font-size: 1.2em;
+        color: #002147;
+    }
+    pre {
+        background-color: #F5F5F5;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 10px;
+        overflow-x: auto;
+    }
+</style>
+</head>
+<body>
+
+<h1>Proyección Poblacional de Bolivia</h1>
+<h2>Basado en el Modelo de Fibonacci Adaptado</h2>
+
+<p>La modelización demográfica es la piedra angular de la planificación estatal. La capacidad de anticipar el volumen poblacional permite a los gobiernos diseñar políticas públicas resilientes frente a la demanda futura de infraestructura, servicios y seguridad social. El origen de estos modelos se remonta al siglo XIII, específicamente al año <strong>1202</strong>, cuando Leonardo de Pisa, conocido como <strong>Fibonacci</strong>, publicó su obra <em>Liber Abaci</em>.</p>
+
+<p>En este tratado, Fibonacci presentó un modelo idealizado de crecimiento poblacional basado en la cría de parejas de conejos. Aunque inicialmente se planteó como un acertijo matemático, fue la primera vez en la historia documentada que se utilizó una <strong>sucesión recursiva</strong> para proyectar el crecimiento de seres vivos. Fibonacci demostró que, bajo ciertas reglas de reproducción, la población no crece de forma lineal, sino que cada generación se construye sobre la suma de las anteriores, estableciendo el concepto de crecimiento exponencial en sistemas biológicos.</p>
+
+<h2>La Matriz de Fibonacci y el Modelado de Transición</h2>
+
+<p>La implementación moderna de la serie de Fibonacci no se realiza mediante sumas simples, sino a través del álgebra lineal. La <strong>Matriz de Fibonacci</strong> estándar se define como:</p>
+<pre>A = [[1, 1], 
+     [1, 0]]</pre>
+
+<p>En esta estructura, el estado futuro <em>v<sub>t+1</sub></em> se obtiene multiplicando la matriz por el estado actual <em>v<sub>t</sub></em>. Para la proyección de Bolivia, hemos adaptado esta matriz transformándola en una matriz de transición demográfica. Aquí, el coeficiente <em>1+r</em> (donde r es el crecimiento neto) sustituye a la unidad de Fibonacci, permitiendo que el sistema "recuerde" la población anterior y le aplique el factor de natalidad y mortalidad correspondiente. Esta forma matricial es la base de las <strong>Matrices de Leslie</strong>, utilizadas por institutos de estadística a nivel global para proyectar cohortes de edad.</p>
+
+<h2>Implementación del Algoritmo en Octave</h2>
+
+<p>El siguiente código implementa la lógica de recurrencia matricial. A diferencia de un cálculo escalar, el uso de una matriz permite que el sistema sea escalable para incluir más variables en el futuro, como flujos migratorios o tasas diferenciadas por edad.</p>
+
+<pre>
+// Proyección de Población de Bolivia - Configuración Manual
+P0 = 12332252; // Población base
+n = input('Ingrese años a proyectar: ');
+b = input('Tasa de natalidad anual (%): ')/100;
+m = input('Tasa de mortalidad anual (%): ')/100;
+r = b - m;
+estado = [P0;0];
+for i=1:n
+    estado = [(1+r)*estado(1); estado(1)];
+end
+poblacion_año_n = estado(1);
+</pre>
+
+<h2>Formulario de Proyección</h2>
+<div class="form-section">
+    <form id="proyeccionForm">
+        <label for="years">Número de años a proyectar:</label>
+        <input type="number" id="years" name="years" min="1" max="100" required>
+
+        <label for="birthRate">Tasa de natalidad anual (%) :</label>
+        <input type="number" id="birthRate" name="birthRate" step="0.01" value="2.1" required>
+
+        <label for="deathRate">Tasa de mortalidad anual (%) :</label>
+        <input type="number" id="deathRate" name="deathRate" step="0.01" value="0.7" required>
+
+        <button type="submit">Calcular Población Año N</button>
+    </form>
+</div>
+
+<div id="resultado"></div>
+
+<script>
+document.getElementById('proyeccionForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const P0 = 12332252; // población base
+    const n = parseInt(document.getElementById('years').value);
+    const b = parseFloat(document.getElementById('birthRate').value)/100;
+    const m = parseFloat(document.getElementById('deathRate').value)/100;
+    const r = b - m;
+
+    let estado = [P0, 0];
+
+    for(let i=0; i<n; i++){
+        let next = [(1+r)*estado[0], estado[0]];
+        estado = next;
+    }
+
+    document.getElementById('resultado').innerHTML = 
+        `La población estimada para el año ${n} es <strong>${Math.round(estado[0]).toLocaleString('es-BO')}</strong>`;
+});
+</script>
+
+<h2>Deficiencias del Modelo de Fibonacci en Demografía</h2>
+<ol>
+    <li><strong>Carencia de Límites Biológicos:</strong> La serie de Fibonacci tiende al infinito sin restricciones. En la realidad, las poblaciones están sujetas a la <em>capacidad de carga</em> del entorno (recursos finitos).</li>
+    <li><strong>Tasas Constantes:</strong> El modelo asume que la natalidad y mortalidad son invariables en el tiempo, ignorando transiciones demográficas, epidemias o avances médicos.</li>
+    <li><strong>Omisión de Estructura por Edad:</strong> No distingue entre población económicamente activa y dependiente, un factor clave para la planificación económica.</li>
+    <li><strong>Independencia de Migración:</strong> Los modelos de recurrencia cerrada no suelen integrar el saldo migratorio, que en países en desarrollo puede alterar drásticamente la población total.</li>
+</ol>
+
+<h2>Conclusiones y Otros Usos de la Serie</h2>
+<ul>
+    <li><strong>Economía y Finanzas:</strong> Se utiliza en el análisis técnico de mercados financieros (Retrocesos de Fibonacci) para predecir niveles de soporte y resistencia en los precios.</li>
+    <li><strong>Ciencias de la Computación:</strong> Es fundamental en la teoría de algoritmos, estructuras de datos (Heaps de Fibonacci) y en sistemas de criptografía.</li>
+    <li><strong>Optimización Industrial:</strong> En la planificación de la producción y en la disposición eficiente de materiales para minimizar residuos.</li>
+    <li><strong>Botánica y Arte:</strong> Explica la filotaxis (disposición de hojas) y se aplica en el diseño arquitectónico bajo la Proporción Áurea.</li>
+</ul
